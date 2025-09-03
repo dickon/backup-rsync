@@ -11,6 +11,7 @@ EXCLUDE_PATTERNS = [
 
 # Directory names or partial paths to exclude
 EXCLUDE_DIRS = [
+    ".rustup",
     "Applications",
     "CommandLineTools",
     "com.apple.coresymbolicationd",

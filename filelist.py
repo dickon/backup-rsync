@@ -31,7 +31,8 @@ EXCLUDE_DIRS = [
     "NVIDIA",
     "Connor and Christina All",
     "Code Cache",
-    "usr"
+    "usr",
+    "JavaVirtualMachines"
 ]
 
 def should_exclude(path):
@@ -116,21 +117,6 @@ def tree_to_text_with_counts(tree, prefix=""):
             lines.append(f"{prefix}{name}/ ({count})")
             lines.extend(tree_to_text_with_counts(subtree, prefix + "  "))
     return lines
-
-def generate_html_report(file_list, output_file="report.html"):
-    tree = build_tree(file_list)
-    html = "<html><body><h1>File Tree Report</h1><ul>\n"
-    html += tree_to_html(tree)
-    html += "</ul></body></html>"
-    with open(output_file, "w") as f:
-        f.write(html)
-
-def generate_text_report(file_list, output_file="report.txt"):
-    tree = build_tree(file_list)
-    lines = ["File Tree Report:"]
-    lines.extend(tree_to_text(tree))
-    with open(output_file, "w") as f:
-        f.write("\n".join(lines))
 
 def generate_text_report_with_counts(file_list, output_file="report.txt"):
     tree = build_tree_with_counts(file_list)

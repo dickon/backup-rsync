@@ -6,7 +6,7 @@ import os
 import time
 
 FILELIST = "filelist.txt"
-RSYNC_DEST = "/path/to/backup"  # Change this to your backup destination
+RSYNC_DEST = "root@home.dickonreed.com:/mnt/990pro/mac-bad"  # Change this to your backup destination
 
 def read_filelist(filelist_path):
     with open(filelist_path, "r") as f:
@@ -14,9 +14,6 @@ def read_filelist(filelist_path):
 
 def is_accessible(path):
     abs_path = os.path.join('/', path.lstrip('/'))
-    if not os.path.exists(abs_path):
-        print(f"Skipping missing: {abs_path}")
-        return False
     try:
         if os.path.isdir(abs_path):
             os.listdir(abs_path)
@@ -42,10 +39,6 @@ def run_rsync():
 
 def main():
     files = read_filelist(FILELIST)
-    accessible_files = [f for f in files if is_accessible(f)]
-    if not accessible_files:
-        print("No accessible files to sync.")
-        return
     while True:
         if run_rsync():
             print("rsync completed successfully.")

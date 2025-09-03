@@ -1,5 +1,6 @@
 import os
 import fnmatch
+import time
 
 # Base directory to scan
 BASE_DIR = "/"
@@ -11,6 +12,7 @@ EXCLUDE_PATTERNS = [
 
 # Directory names or partial paths to exclude
 EXCLUDE_DIRS = [
+    "Logs",
     ".rustup",
     "Applications",
     "CommandLineTools",
@@ -38,6 +40,8 @@ def should_exclude(path):
     return False
 
 def generate_file_list(output_file="filelist.txt"):
+    count =0
+    t0 = time.time()
     with open(output_file, "w") as f:
         for root, dirs, files in os.walk(BASE_DIR):
             # Prune excluded directories
@@ -47,6 +51,9 @@ def generate_file_list(output_file="filelist.txt"):
                 if not should_exclude(full_path):
                     rel_path = os.path.relpath(full_path, BASE_DIR)
                     f.write(rel_path + "\n")
-
+                    count = count + 1
+                    if count %1000 == 0:
+                        print(f"{time.time() - t0:.1f}s processed {count} files at {count/(time.time()-t0):.0f}fps, at {full_path} after ")
+                        
 if __name__ == "__main__":
     generate_file_list()

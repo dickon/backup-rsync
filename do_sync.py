@@ -13,14 +13,18 @@ def read_filelist(filelist_path):
         return [line.strip() for line in f if line.strip()]
 
 def is_accessible(path):
+    abs_path = os.path.join('/', path.lstrip('/'))
+    if not os.path.exists(abs_path):
+        print(f"Skipping missing: {abs_path}")
+        return False
     try:
-        if os.path.isdir(path):
-            os.listdir(path)
+        if os.path.isdir(abs_path):
+            os.listdir(abs_path)
         else:
-            os.stat(path)
+            os.stat(abs_path)
         return True
     except PermissionError:
-        print(f"Skipping protected: {path}")
+        print(f"Skipping protected: {abs_path}")
         return False
 
 def run_rsync():

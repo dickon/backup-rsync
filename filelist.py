@@ -82,10 +82,41 @@ def build_tree_with_counts(file_list):
         node.setdefault(parts[-1], None)
     return tree
 
+def build_tree_with_counts_and_sizes(file_list):
+    tree = {}
+    sizes = {}
+    for path in file_list:
+        abs_path = os.path.join(BASE_DIR, path)
+        size = 0
+        try:
+            size = os.path.getsize(abs_path)
+        except Exception:
+            pass
+        parts = path.split(os.sep)
+        node = tree
+        size_node = sizes
+        for part in parts[:-1]:
+            node = node.setdefault(part, {})
+            size_node = size_node.setdefault(part, {})
+        node.setdefault(parts[-1], None)
+        size_node[parts[-1]] = size
+    return tree, sizes
+
 def count_files(tree):
     if tree is None:
         return 1
     return sum(count_files(subtree) for subtree in tree.values())
+
+def count_and_size(tree, sizes):
+    if tree is None:
+        return 1, sizes if isinstance(sizes, int) else 0
+    count = 0
+    total_size = 0
+    for k in tree:
+        sub_count, sub_size = count_and_size(tree[k], sizes.get(k, {}))
+        count += sub_count
+        total_size += sub_size
+    return count, total_size
 
 def tree_to_html(tree, indent=0):
     html = ""
@@ -118,6 +149,16 @@ def tree_to_text_with_counts(tree, prefix=""):
             lines.extend(tree_to_text_with_counts(subtree, prefix + "  "))
     return lines
 
+def tree_to_text_with_counts_and_sizes(tree, sizes, prefix=""):
+    lines = []
+    for name, subtree in sorted(tree.items()):
+        if subtree is not None:
+            count, total_size = count_and_size(subtree, sizes.get(name, {}))
+            size_mb = total_size / (1024 * 1024)
+            lines.append(f"{prefix}{name}/ ({count} files, {size_mb:.2f} MB)")
+            lines.extend(tree_to_text_with_counts_and_sizes(subtree, sizes.get(name, {}), prefix + "  "))
+    return lines
+
 def generate_text_report_with_counts(file_list, output_file="report.txt"):
     tree = build_tree_with_counts(file_list)
     lines = ["File Tree Report (directory counts):"]
@@ -125,8 +166,15 @@ def generate_text_report_with_counts(file_list, output_file="report.txt"):
     with open(output_file, "w") as f:
         f.write("\n".join(lines))
 
+def generate_text_report_with_counts_and_sizes(file_list, output_file="report.txt"):
+    tree, sizes = build_tree_with_counts_and_sizes(file_list)
+    lines = ["File Tree Report (directory counts and sizes):"]
+    lines.extend(tree_to_text_with_counts_and_sizes(tree, sizes))
+    with open(output_file, "w") as f:
+        f.write("\n".join(lines))
+
 if __name__ == "__main__":
     generate_file_list()
     with open("filelist.txt") as f:
         files = [line.strip() for line in f if line.strip()]
-    generate_text_report_with_counts(files)
+    generate_text_report_with_counts_and_sizes(files)
